@@ -356,6 +356,8 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 			}
 			return t, true
 		})
+		// Wire sensitive-target compliance red line toggle (default on when unset in DB).
+		agent.SetProhibitedTargetsEnabled(m.ProhibitedTargetsEnabled)
 		// Wire DB-stored wrap-up (settlement) prompts. Empty column → built-in default.
 		agent.SetWrapupOverride(func(key string) (string, bool) {
 			a, err := m.pg.GetAgentByKey(key)
@@ -4977,6 +4979,8 @@ func (s *Server) settingsPayload() map[string]any {
 		// Experimental: noa model-driven context compaction (default off). When on, noa takes over context
 		// compaction for the platform's four agent kinds, replacing built-in compaction; read once per run, applies to runs started afterwards.
 		"noa_compaction": s.m.NoaCompactionEnabled(),
+		// Sensitive-target compliance red line (default on); read per prompt render.
+		"prohibited_targets_enabled": s.m.ProhibitedTargetsEnabled(),
 		// Vulnerability IM push global settings. Channels are standalone resources managed via /api/notify/*;
 		// only the three items that "apply to all channels" live here.
 		"notify_enabled":             s.m.pg.GetBool(settingNotifyEnabled, true),
@@ -5067,6 +5071,8 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		TriageMinConfidence *float64 `json:"triage_min_confidence"`
 		// Experimental: noa context compaction switch (default off); read per run, applies to runs started afterwards, no agent rebuild needed.
 		NoaCompaction *bool `json:"noa_compaction"`
+		// Sensitive-target compliance red line switch (default on); takes effect on next prompt render.
+		ProhibitedTargetsEnabled *bool `json:"prohibited_targets_enabled"`
 		notifySettingsPatch
 		// Target noise profile: off|quiet|balanced|aggressive; null = unchanged. Applies to the next request, no agent rebuild.
 		NoiseProfile *string `json:"noise_profile"`
@@ -5204,6 +5210,7 @@ func (s *Server) putSettings(w http.ResponseWriter, r *http.Request) {
 		settingConstraintsInjectPlanner: req.ConstraintsInjectPlanner,
 		settingConstraintsInjectWorker:  req.ConstraintsInjectWorker,
 		settingNoaCompaction:            req.NoaCompaction,
+		settingProhibitedTargetsEnabled: req.ProhibitedTargetsEnabled,
 		settingLLMPoolOn:                req.LLMPoolEnabled,
 		settingLLMPoolBindFallback:      req.LLMPoolBindFallback,
 		settingAgentTrafficBinding:      req.AgentTrafficBinding,

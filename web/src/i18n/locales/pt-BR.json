@@ -3084,5 +3084,15 @@
   "Reapply": "Reaplicar",
   "{label} is no longer the active entry, so nothing was changed. Activate it if you want to switch to it.": "{label} não é mais a entrada ativa, então nada foi alterado. Ative-a se quiser mudar para ela.",
   "That is the placeholder for a hidden saved value, not a proxy address.": "Esse é o marcador de um valor salvo oculto, não um endereço de proxy.",
-  "A proxy is saved (hidden). Type a new address to replace it, or Clear for a direct connection.": "Há um proxy salvo (oculto). Digite um novo endereço para substituí-lo ou Limpar para uma conexão direta."
+  "A proxy is saved (hidden). Type a new address to replace it, or Clear for a direct connection.": "Há um proxy salvo (oculto). Digite um novo endereço para substituí-lo ou Limpar para uma conexão direta.",
+  "Ended without result": "Encerrado sem resultado",
+  "Sensitive-target compliance red line": "Linha vermelha de conformidade para alvos sensíveis",
+  "Enabled by default. Appends a code-owned red line to agent system prompts blocking unauthorized scanning of government, military, education, critical infrastructure, healthcare, and financial targets. Applies immediately to the next prompt render.": "Ativado por padrão. Adiciona aos prompts de sistema uma linha vermelha gerenciada no código que bloqueia varreduras não autorizadas contra alvos governamentais, militares, educacionais, de infraestrutura crítica, saúde e financeiros. Aplica-se imediatamente na próxima renderização.",
+  "Compliance red line · On": "Linha vermelha de conformidade · Ativada",
+  "Compliance red line · Off": "Linha vermelha de conformidade · Desativada",
+  "Enabled sensitive-target compliance red line": "Linha vermelha de conformidade ativada",
+  "Disabled sensitive-target compliance red line": "Linha vermelha de conformidade desativada",
+  "Disable sensitive-target compliance red line?": "Desativar a linha vermelha de conformidade?",
+  "Only disable this switch when you hold explicit written authorization for every target in scope. You are solely responsible for ensuring all testing complies with applicable laws and authorization boundaries.": "Desative esta opção somente se possuir autorização expressa por escrito para todos os alvos do escopo. Você é o único responsável por garantir que todos os testes cumpram as leis aplicáveis e os limites autorizados.",
+  "Confirm disable": "Confirmar desativação"
 }

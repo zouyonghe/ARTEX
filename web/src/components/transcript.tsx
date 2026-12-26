@@ -32,6 +32,7 @@ import { intlLocale, t } from "@/i18n";
 import { ApiError, api } from "@/lib/api";
 import { approvalTitle } from "@/lib/approval-presentation";
 import { reportsBashExit127 } from "@/lib/bash-exit-status";
+import { endedToolCalls } from "@/lib/ended-tool-calls";
 import { formatBytes } from "@/lib/format";
 import type { Activity } from "@/lib/types";
 
@@ -85,13 +86,14 @@ type Group =
   | { type: "user"; key: number; step: Activity; intent?: boolean }
   | { type: "answer"; key: number; step: Activity }
   | { type: "round"; key: number; label: string }
-  | { type: "tool"; key: number; worker: string; use?: Activity; result?: Activity }
+  | { type: "tool"; key: number; worker: string; use?: Activity; result?: Activity; ended?: boolean }
   | { type: "msg"; key: number; worker: string; steps: Activity[] }
   | { type: "intercept"; key: number; step: Activity };
 
 function groupSteps(steps: Activity[], chat: boolean): Group[] {
   const out: Group[] = [];
   const byToolId = new Map<string, Extract<Group, { type: "tool" }>>();
+  const ended = endedToolCalls(steps);
   for (const s of steps) {
     // Usage markers and defender handoff metadata have no transcript body.
     if (s.kind === "usage" || s.kind === "native_http_response_id") continue;
@@ -116,7 +118,13 @@ function groupSteps(steps: Activity[], chat: boolean): Group[] {
       continue;
     }
     if (s.kind === "tool_use") {
-      const g: Extract<Group, { type: "tool" }> = { type: "tool", key: s.seq, worker: s.worker, use: s };
+      const g: Extract<Group, { type: "tool" }> = {
+        type: "tool",
+        key: s.seq,
+        worker: s.worker,
+        use: s,
+        ended: ended.has(s.seq),
+      };
       if (s.tool_use_id) byToolId.set(s.tool_use_id, g);
       out.push(g);
       continue;
@@ -413,18 +421,26 @@ function ToolBlock({
   const rawToolName = use?.tool || result?.tool || "";
   const toolName = rawToolName || "Tool";
   const ToolIcon = toolName === "Bash" || toolName === "py_exec" ? Terminal : Wrench;
-  const running = !result;
+  const endedWithoutResult = !result && !!group.ended;
+  const running = !result && !endedWithoutResult;
   const ok = !!result && !result.is_error;
-  const statusTone = running
-    ? "text-muted-foreground"
-    : ok
-      ? "text-emerald-600 dark:text-emerald-400"
-      : "text-red-600 dark:text-red-400";
+  const statusTone =
+    running || endedWithoutResult
+      ? "text-muted-foreground"
+      : ok
+        ? "text-emerald-600 dark:text-emerald-400"
+        : "text-red-600 dark:text-red-400";
   const rawCmd =
     use && use.summary.startsWith(toolName) ? use.summary.slice(toolName.length).trimStart() : (use?.summary ?? "");
   const cmd = toolInputText(toolName, rawCmd);
   // status only — the full result lives behind the expand ([Output]), not previewed inline
-  const statusText = running ? t("Running…") : ok ? "✓" : t("✕ Failed");
+  const statusText = running
+    ? t("Running…")
+    : endedWithoutResult
+      ? t("Ended without result")
+      : ok
+        ? "✓"
+        : t("✕ Failed");
 
   // key over the seqs we'd load; changes when the result (or command) arrives.
   const detailKey = `${use?.seq ?? ""}:${result?.seq ?? ""}`;

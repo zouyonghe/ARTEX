@@ -3084,5 +3084,15 @@
   "Reapply": "重新套用",
   "{label} is no longer the active entry, so nothing was changed. Activate it if you want to switch to it.": "{label} 已不再是生效中的條目，因此未做任何更改。如需切換到它，請將它設為生效。",
   "That is the placeholder for a hidden saved value, not a proxy address.": "這是隱藏的已儲存值的預留位置，不是代理位址。",
-  "A proxy is saved (hidden). Type a new address to replace it, or Clear for a direct connection.": "已儲存一個代理（已隱藏）。輸入新位址可取代它，或點選清除改為直連。"
+  "A proxy is saved (hidden). Type a new address to replace it, or Clear for a direct connection.": "已儲存一個代理（已隱藏）。輸入新位址可取代它，或點選清除改為直連。",
+  "Ended without result": "本輪已結束，未收到結果",
+  "Sensitive-target compliance red line": "敏感目標合規紅線",
+  "Enabled by default. Appends a code-owned red line to agent system prompts blocking unauthorized scanning of government, military, education, critical infrastructure, healthcare, and financial targets. Applies immediately to the next prompt render.": "預設開啟。在 Agent 系統提示詞中附加程式碼託管的合規紅線，阻止未經授權掃描政府、軍事、教育、關鍵基礎設施、醫療及金融目標。下次渲染提示詞時立即生效。",
+  "Compliance red line · On": "合規紅線 · 已開啟",
+  "Compliance red line · Off": "合規紅線 · 已關閉",
+  "Enabled sensitive-target compliance red line": "已開啟敏感目標合規紅線",
+  "Disabled sensitive-target compliance red line": "已關閉敏感目標合規紅線",
+  "Disable sensitive-target compliance red line?": "確認關閉敏感目標合規紅線？",
+  "Only disable this switch when you hold explicit written authorization for every target in scope. You are solely responsible for ensuring all testing complies with applicable laws and authorization boundaries.": "僅在您對範圍內所有目標均持有明確書面授權時才應關閉此開關。您需自行承擔確保全部測試符合適用法律法規及授權邊界的全部責任。",
+  "Confirm disable": "確認關閉"
 }

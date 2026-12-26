@@ -474,6 +474,9 @@ const (
 	// when on, the four agent kinds wired into the platform (planner/worker/main
 	// agent/chat) have context compaction taken over by noa, replacing the built-in compaction. Read once per run; toggling affects only runs started afterwards.
 	settingNoaCompaction = "noa_compaction"
+	// Compliance red line for sensitive targets (government/military/education/critical infra).
+	// On by default; disabling requires explicit operator confirmation in UI.
+	settingProhibitedTargetsEnabled = "prohibited_targets_enabled"
 	// Target noise profile (off|quiet|balanced|aggressive). When stored it wins over
 	// ARTEX_NOISE_PROFILE, which stays the fallback; applied at startup and on PUT.
 	settingNoiseProfile = "noise_profile"
@@ -810,6 +813,15 @@ func (m *Manager) LLMRecordEnabled() bool {
 // injected resolver, so a toggle takes effect on the next run without rebuild.
 func (m *Manager) NoaCompactionEnabled() bool {
 	return m.pg.GetBool(settingNoaCompaction, false)
+}
+
+// ProhibitedTargetsEnabled reports whether the sensitive-target compliance red
+// line is active (on by default; settings.prohibited_targets_enabled).
+func (m *Manager) ProhibitedTargetsEnabled() bool {
+	if m.pg == nil {
+		return true
+	}
+	return m.pg.GetBool(settingProhibitedTargetsEnabled, true)
 }
 
 // LLMPoolEnabled reports whether LLM failover ("round-robin") is on (off by default;

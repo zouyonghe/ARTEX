@@ -13,8 +13,10 @@ import (
 // behavior is identical until a user edits a prompt in the UI.
 // Guarded by a lock: server wiring can run while agents render prompts.
 var (
-	promptOverrideMu sync.RWMutex
-	promptOverride   func(agentKey string) (string, bool)
+	promptOverrideMu         sync.RWMutex
+	promptOverride           func(agentKey string) (string, bool)
+	prohibitedTargetsMu      sync.RWMutex
+	prohibitedTargetsEnabled func() bool
 )
 
 // SetPromptOverride installs (or, with nil, removes) the PromptOverride hook.
@@ -30,6 +32,29 @@ func PromptOverride() func(agentKey string) (string, bool) {
 	defer promptOverrideMu.RUnlock()
 	return promptOverride
 }
+
+// SetProhibitedTargetsEnabled installs (or, with nil, removes) the compliance
+// red-line toggle hook. Server wiring defaults to true when unset in DB.
+func SetProhibitedTargetsEnabled(f func() bool) {
+	prohibitedTargetsMu.Lock()
+	prohibitedTargetsEnabled = f
+	prohibitedTargetsMu.Unlock()
+}
+
+// ProhibitedTargetsEnabled reports whether the compliance red-line prompt block
+// should be appended to rendered system prompts.
+func ProhibitedTargetsEnabled() bool {
+	prohibitedTargetsMu.RLock()
+	fn := prohibitedTargetsEnabled
+	prohibitedTargetsMu.RUnlock()
+	if fn == nil {
+		return false
+	}
+	return fn()
+}
+
+const prohibitedTargetsPromptBlock = "\n\n## Prohibited Targets (Compliance Red Line)\n" +
+	"Never scan, probe, or attack government, military, defense, education (.gov/.mil/.edu and equivalents), critical infrastructure, healthcare, or financial targets unless explicit written authorization is confirmed in the engagement scope. If a target falls into these categories without authorization, stop immediately and report it."
 
 // Prompt-variable structs — fields mirror each agent's catalog (docs §5a) so a
 // user template referencing a catalog variable renders; referencing anything else
@@ -62,14 +87,17 @@ func renderSystem(agentKey, def string, vars any) string {
 			tmpl = t
 		}
 	}
+	rendered := def
 	if out, err := renderTmpl(tmpl, vars); err == nil {
-		return out
+		rendered = out
+	} else if out, err := renderTmpl(def, vars); err == nil {
+		// DB template broke (e.g. references an out-of-catalog var) → code default.
+		rendered = out
 	}
-	// DB template broke (e.g. references an out-of-catalog var) → code default.
-	if out, err := renderTmpl(def, vars); err == nil {
-		return out
+	if ProhibitedTargetsEnabled() {
+		return rendered + prohibitedTargetsPromptBlock
 	}
-	return def
+	return rendered
 }
 
 func renderTmpl(tmpl string, vars any) (string, error) {

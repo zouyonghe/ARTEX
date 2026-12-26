@@ -46,6 +46,7 @@ import {
   systemSettingsPageReducer,
 } from "./_state/system-settings-page.reducer";
 import { NoiseProfileCard } from "./noise-profile-card";
+import { ProhibitedTargetsCard } from "./prohibited-targets-card";
 import { ProxyPoolCard } from "./proxy-pool-card";
 import { SSRFVerificationCard } from "./ssrf-verification-card";
 
@@ -735,6 +736,8 @@ export default function SystemSettingsPage() {
             />
           </CardContent>
         </Card>
+
+        <ProhibitedTargetsCard />
 
         <Card className="mb-4 break-inside-avoid md:mb-6">
           <CardHeader>
